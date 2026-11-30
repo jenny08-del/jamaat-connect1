@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jamaat Connect</title>
+<style>
+:root{--g1:#1B5E20;--g2:#43A047;--bg:#F5F7F5;--card:#FFFFFF;--gold:#D4AF37;--tx:#212121;--mut:#5d6b5d;--ln:#e3e9e3;--ac:#1B5E20;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e170f;--card:#172619;--tx:#ececec;--mut:#a6b5a6;--ln:#263a28;--ac:#7bc67e}}
+:root[data-theme="dark"]{--bg:#0e170f;--card:#172619;--tx:#ececec;--mut:#a6b5a6;--ln:#263a28;--ac:#7bc67e}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0;line-height:1.25}
+h2{font-size:20px;margin:22px 0 4px}h3{font-size:17px;margin:6px 0 4px}
+p{margin:4px 0}.mut{color:var(--mut)}small{color:var(--mut);font-size:13px}
+#app{max-width:760px;margin:0 auto;padding:12px 16px 100px}
+.view{animation:up .28s ease}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.view,.sh{animation:none}}
+.hero{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:26px;padding:20px;display:flex;gap:14px;align-items:center}
+.logo{flex:none;width:58px;height:58px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 22px Georgia,serif;color:var(--gold);background:rgba(0,0,0,.18)}
+.hero h1{font-size:23px}.hero p{opacity:.92;font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tap{cursor:pointer;transition:transform .15s}.tap:active{transform:scale(.985)}
+.feat{border-left:5px solid var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:rgba(67,160,71,.16);color:var(--ac)}
+.chip.u{background:#c62828;color:#fff}.chip.g{background:rgba(212,175,55,.22);color:#8a6d00}
+:root[data-theme="dark"] .chip.g{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.g{color:var(--gold)}}
+.date{flex:none;width:56px;text-align:center;border-radius:14px;background:var(--g1);color:#fff;padding:6px 0}
+.date b{display:block;font:700 22px Georgia,serif;line-height:1.1}.date span{font-size:12px}
+.ev{display:flex;gap:14px;align-items:center}
+.msg{border-top:4px solid var(--gold);font-family:Georgia,serif;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:620px){.grid.t3{grid-template-columns:1fr 1fr 1fr}}
+.q{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border:0;font:inherit;color:var(--ac);font-weight:600;margin:0}
+.org b{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--g1);color:var(--gold);font:700 20px Georgia,serif;margin-bottom:8px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.filters button{flex:none;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.filters button.on{background:var(--g1);color:#fff;border-color:var(--g1)}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:6px 0}
+input[type=checkbox]{width:auto;accent-color:var(--g2);margin:0;transform:scale(1.25)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.btn{border:0;background:var(--g1);color:#fff;font:inherit;font-weight:600;border-radius:14px;padding:11px 18px;margin-top:8px;cursor:pointer;width:100%}
+.btn.ghost{background:none;color:var(--ac);border:1px solid var(--ln)}.btn.del{background:#c62828}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .in{max-width:760px;margin:0 auto;display:flex}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 0 7px;font:inherit;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button.on{color:var(--ac);font-weight:700}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sh{background:var(--card);width:100%;max-width:760px;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;animation:up .25s}
+ul.l{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body>
+<div id="app"><div id="main"></div></div>
+<nav><div class="in" id="nav"></div></nav>
+<div id="sheet" onclick="if(event.target===this)closeS()"><div class="sh" id="sh"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const O={G:'Jamaat',K:'Khuddam-ul-Ahmadiyya',L:'Lajna Imaillah',A:'Ansarullah',T:'Atfal-ul-Ahmadiyya',N:'Nasirat-ul-Ahmadiyya'};
+const ACT={G:['Preghiere collettive','Servizio alla comunità','Incontri con il territorio'],K:['Riunione mensile','Servizio volontario','Sport e attività all’aperto'],L:['Incontro delle sorelle','Studio e discussione','Progetti di servizio'],A:['Lezione di studio','Riunione mensile','Visite alle famiglie'],T:['Lezioni per bambini','Giochi e attività','Gara di recitazione'],N:['Lezioni per ragazze','Laboratori creativi','Gara di recitazione']};
+const ET=['Riunione','Jalsa','Religioso','Data importante','Generale'];
+const L={it:{home:'Home',ann:'Comunicazioni',cal:'Eventi',act:'Attività',prof:'Profilo',chanda:'Chanda',pray:'Preghiera',more:'Altro',wel:'Assalamo Alaikum',sub:'La tua Jamaat locale',lat:'Ultimi annunci',nxt:'Prossimo evento',msg:'Messaggio del giorno',qk:'Accesso rapido',all:'Tutti',feat:'In evidenza'},
+en:{home:'Home',ann:'Communications',cal:'Events',act:'Activities',prof:'Profile',chanda:'Chanda',pray:'Prayer',more:'More',wel:'Assalamo Alaikum',sub:'Your local Jamaat',lat:'Latest announcements',nxt:'Next event',msg:'Message of the day',qk:'Quick access',all:'All',feat:'Featured'}};
+const P={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',ann:'<path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1zM19 9a4 4 0 0 1 0 6"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',act:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2.5.6 4 2.4 4 6"/>',prof:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',chanda:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>',pray:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',book:'<path d="M3 5a2 2 0 0 1 2-2h6v17H5a2 2 0 0 0-2 2zM21 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
+const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const seed=()=>({ann:[
+{id:1,t:'Cambio di sede per la riunione di venerdì',b:'La riunione si terrà nella sala principale invece che nella sala piccola. Vi chiediamo di arrivare con qualche minuto di anticipo. (Annuncio di esempio)',org:'G',date:day(0),urgent:1},
+{id:2,t:'Nuovo orario delle lezioni di studio',b:'Da questa settimana la lezione di studio inizia mezz’ora prima. Tutti i membri sono invitati a partecipare. (Annuncio di esempio)',org:'A',date:day(-1)},
+{id:3,t:'Iscrizioni aperte per le attività dei giovani',b:'Aperte le iscrizioni per il programma di servizio e sport. Rivolgersi al responsabile locale. (Annuncio di esempio)',org:'K',date:day(-3)},
+{id:4,t:'Incontro delle sorelle: tema del mese',b:'Il tema dell’incontro mensile sarà condiviso a breve. Portate una sorella con voi. (Annuncio di esempio)',org:'L',date:day(-4)},
+{id:5,t:'Lezioni per bambini: nuovo ciclo',b:'Inizia un nuovo ciclo di lezioni per bambini e ragazze. Le famiglie possono iscriversi dal responsabile. (Annuncio di esempio)',org:'T',date:day(-6)}],
+ev:[
+{id:1,t:'Riunione di Jamaat',type:'Riunione',date:day(3),time:'18:30',place:'Sala principale'},
+{id:2,t:'Preghiera collettiva',type:'Religioso',date:day(7),time:'13:00',place:'Sala di preghiera'},
+{id:3,t:'Giornata del volontariato',type:'Data importante',date:day(12),time:'10:00',place:'Punto di ritrovo da definire'},
+{id:4,t:'Lezione di studio',type:'Riunione',date:day(16),time:'19:00',place:'Sala principale'},
+{id:5,t:'Jalsa Salana locale',type:'Jalsa',date:day(40),time:'09:00',place:'Da definire'}],
+msg:'Inizia la giornata con gratitudine e fai del bene a chi ti sta vicino.',
+user:{name:'',email:''},notif:{ann:1,ev:1,time:1,imp:1},lang:'it',tab:'home'});
+let S;
+try{S=JSON.parse(localStorage.getItem('jc')||'null')}catch(e){S=null}
+if(!S||!S.ann)S=seed();
+S.pay=S.pay||[];
+let ADM=false,F='all';
+const save=()=>{try{localStorage.setItem('jc',JSON.stringify(S))}catch(e){}};
+const t=k=>L[S.lang][k];
+const loc=()=>S.lang==='en'?'en-GB':'it-IT';
+const fd=s=>new Date(s+'T12:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
+const badge=s=>{const d=new Date(s+'T12:00');return `<div class="date"><b>${d.getDate()}</b><span>${d.toLocaleDateString(loc(),{month:'short'})}</span></div>`};
+const sortA=()=>[...S.ann].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+const sortE=()=>[...S.ev].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const nextEv=()=>sortE().find(e=>e.date>=day(0));
+const aCard=a=>`<div class="card tap" onclick="openA(${a.id})"><div class="row"><span class="chip ${a.urgent?'u':''}">${a.urgent?'Urgente':O[a.org]}</span><small>${fd(a.date)}</small></div><h3>${esc(a.t)}</h3><p class="mut">${esc(a.b.slice(0,90))}…</p></div>`;
+const eCard=e=>`<div class="card tap ev" onclick="openE(${e.id})">${badge(e.date)}<div><span class="chip g">${esc(e.type)}</span><h3>${esc(e.t)}</h3><small>${esc(e.time)} · ${esc(e.place)}</small></div></div>`;
+
+function vHome(){
+ const a=sortA(),u=a.find(x=>x.urgent)||a[0],n=nextEv(),nm=S.user.name?', '+esc(S.user.name.split(' ')[0]):'';
+ return `<div class="hero"><div class="logo">JC</div><div><h1>Jamaat Connect</h1><p>${t('sub')}</p></div></div>
+ <h2>${t('wel')}${nm}</h2>
+ ${u?`<div class="card feat tap" onclick="openA(${u.id})"><span class="chip ${u.urgent?'u':'g'}">${t('feat')}</span><h3>${esc(u.t)}</h3><p class="mut">${esc(u.b.slice(0,110))}…</p></div>`:''}
+ <h2>${t('nxt')}</h2>${n?eCard(n):'<div class="card mut">Nessun evento in programma.</div>'}
+ <h2>Versetto del giorno</h2><div class="card msg">${S.ver?esc(S.ver):'<span class="mut" style="font:15px system-ui">Lo inserisce l’amministratore (Profilo).</span>'}</div><h2>Hadith del giorno</h2><div class="card msg">${S.had?esc(S.had):'<span class="mut" style="font:15px system-ui">Lo inserisce l’amministratore (Profilo).</span>'}</div>
+ <h2>${t('lat')}</h2>${a.slice(0,3).map(aCard).join('')}
+ <h2>${t('qk')}</h2><div class="grid">${['pray','ann','cal','chanda'].map(k=>`<button class="card tap q" onclick="go('${k}')">${ic(k,28)}${t(k)}</button>`).join('')}</div>
+ <p><small>Dati di esempio: li puoi modificare da Profilo › Amministratore.</small></p>`;
+}
+function vAnn(){
+ const l=sortA().filter(a=>F==='all'||a.org===F||(F==='U'&&a.urgent));
+ return `<h2>${t('ann')}</h2><div class="filters"><button class="${F==='all'?'on':''}" onclick="F='all';render()">${t('all')}</button><button class="${F==='U'?'on':''}" onclick="F='U';render()">Urgenti</button>${Object.entries(O).map(([k,v])=>`<button class="${F===k?'on':''}" onclick="F='${k}';render()">${v}</button>`).join('')}</div>${l.map(aCard).join('')||'<div class="card mut">Nessun annuncio in questa categoria.</div>'}`;
+}
+function vCal(){
+ const l=sortE().filter(e=>e.date>=day(0));let m='',h='';
+ l.forEach(e=>{const mm=new Date(e.date+'T12:00').toLocaleDateString(loc(),{month:'long',year:'numeric'});if(mm!==m){m=mm;h+=`<h2 style="text-transform:capitalize">${mm}</h2>`}h+=eCard(e)});
+ return `<h2 style="margin-top:6px">${t('cal')}</h2>${h||'<div class="card mut">Nessun evento in programma.</div>'}`;
+}
+function vAct(){
+ return `${BK}<h2 style="margin-top:6px">${t('act')}</h2><div class="grid t3">${Object.entries(O).map(([k,v])=>`<div class="card tap org" onclick="openO('${k}')"><b>${k==='G'?'J':v[0]}</b><h3>${v}</h3><small>${ACT[k].length} attività</small></div>`).join('')}</div>`;
+}
+function vProf(){
+ const u=S.user,n=S.notif,nt=[['ann','Nuovi annunci'],['ev','Eventi imminenti'],['time','Modifiche agli orari'],['imp','Comunicazioni importanti']];
+ const acc=u.name?`<div class="card"><h3>Informazioni personali</h3><input id="pn" value="${esc(u.name)}" placeholder="Nome e cognome" aria-label="Nome"><input id="pe" type="email" value="${esc(u.email)}" placeholder="Email" aria-label="Email"><button class="btn" onclick="login()">Salva modifiche</button><button class="btn ghost" onclick="logout()">Esci</button></div>`
+ :`<div class="card"><h3>Accedi</h3><p class="mut">Inserisci i tuoi dati per personalizzare l’app. In questa versione restano solo su questo dispositivo.</p><input id="pn" placeholder="Nome e cognome" aria-label="Nome"><input id="pe" type="email" placeholder="Email" aria-label="Email"><button class="btn" onclick="login()">Accedi</button></div>`;
+ const adm=ADM?`<div class="card"><h3>Pubblica un annuncio</h3><input id="at" placeholder="Titolo"><textarea id="ab" rows="3" placeholder="Testo dell’annuncio"></textarea><select id="ao">${Object.entries(O).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label class="sw"><span>Segna come urgente</span><input type="checkbox" id="au"></label><button class="btn" onclick="addA()">Pubblica annuncio</button></div>
+ <div class="card"><h3>Aggiungi un evento</h3><input id="et" placeholder="Titolo"><select id="ey">${ET.map(x=>`<option>${x}</option>`).join('')}</select><input id="ed" type="date" value="${day(7)}"><input id="eh" type="time" value="18:30"><input id="ep" placeholder="Luogo"><button class="btn" onclick="addE()">Aggiungi evento</button></div>
+ <div class="card"><h3>Versetto e hadith del giorno</h3><textarea id="av" rows="2" placeholder="Versetto">${esc(S.ver||'')}</textarea><textarea id="ah" rows="2" placeholder="Hadith">${esc(S.had||'')}</textarea><button class="btn" onclick="setMsg()">Aggiorna</button><button class="btn ghost" onclick="ADM=false;render()">Esci da amministratore</button></div>`
+ :`<div class="card"><h3>Area amministratore</h3><p class="mut">Solo gli amministratori autorizzati pubblicano annunci e modificano gli eventi.</p><input id="pin" type="password" inputmode="numeric" placeholder="Codice amministratore" aria-label="Codice"><button class="btn" onclick="adm()">Entra</button><small>Codice di prova: 1234. Nella versione reale l’accesso sarà protetto da account e ruoli.</small></div>`;
+ return `${BK}<h2 style="margin-top:6px">${t('prof')}</h2>${acc}
+ <div class="card"><h3>Notifiche</h3>${nt.map(([k,v])=>`<label class="sw"><span>${v}</span><input type="checkbox" ${n[k]?'checked':''} onchange="S.notif['${k}']=this.checked?1:0;save()"></label>`).join('')}<small>Le preferenze sono salvate. L’invio vero delle notifiche arriverà con Firebase.</small></div>
+ <div class="card"><h3>Lingua dell’app</h3><select onchange="S.lang=this.value;save();render()" aria-label="Lingua"><option value="it" ${S.lang==='it'?'selected':''}>Italiano</option><option value="en" ${S.lang==='en'?'selected':''}>English</option></select></div>${adm}`;
+}
+const CH=['Chanda Aam','Chanda Jalsa Salana','Tehrik-e-Jadid','Waqf-e-Jadid','Fitrana','Altro'];
+const MET={bonifico:'Bonifico bancario',contanti:'Contanti al tesoriere',carta:'Carta (simulata)'};
+const HT={bonifico:'Fai il bonifico alla Jamaat: il tesoriere confermerà la ricezione e il pagamento passerà a “Confermato”.',contanti:'Consegna l’importo al tesoriere: dopo la ricezione il pagamento passerà a “Confermato”.',carta:'Simulazione: nessun addebito reale. Il pagamento con carta sarà collegato più avanti.'};
+const eur=n=>Number(n).toLocaleString(loc(),{style:'currency',currency:'EUR'});
+function vChanda(){
+ const mine=[...S.pay].sort((a,b)=>b.id-a.id),yr=String(new Date().getFullYear());
+ const ok=mine.filter(p=>p.st==='ok'&&p.date.startsWith(yr)),by={};ok.forEach(p=>by[p.type]=(by[p.type]||0)+p.amt);
+ const tot=ok.reduce((s,p)=>s+p.amt,0);
+ const form=S.user.name?`<div class="card"><h3>Nuovo pagamento</h3><select id="pt" aria-label="Tipo">${CH.map(x=>`<option>${x}</option>`).join('')}</select><input id="pa" type="number" inputmode="decimal" min="1" step="0.01" placeholder="Importo in euro" aria-label="Importo"><select id="pm" aria-label="Metodo" onchange="$('#ph').textContent=HT[this.value]">${Object.entries(MET).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><small id="ph">${HT.bonifico}</small><button class="btn" onclick="pay()">Registra pagamento</button></div>`:`<div class="card"><h3>Accedi per pagare</h3><p class="mut">Per registrare e vedere i tuoi pagamenti devi accedere dal Profilo.</p><button class="btn" onclick="go('prof')">Vai al Profilo</button></div>`;
+ const hist=mine.map(p=>`<div class="card"><div class="row"><span class="chip ${p.st==='ok'?'':'g'}">${p.st==='ok'?'Confermato':'In attesa di conferma'}</span><small>${p.ref}</small></div><div class="row"><h3>${esc(p.type)}</h3><h3>${eur(p.amt)}</h3></div><small>${fd(p.date)} · ${MET[p.met]}</small>${ADM&&p.st!=='ok'?`<button class="btn" onclick="conf(${p.id})">Conferma ricezione</button>`:''}</div>`).join('');
+ return `${BK}<h2 style="margin-top:6px">Chanda</h2><div class="card feat"><small>Totale confermato nel ${yr}</small><div style="font:700 32px Georgia,serif;color:var(--ac)">${eur(tot)}</div>${Object.entries(by).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${eur(v)}</b></div>`).join('')}</div>${form}<h2>I miei pagamenti</h2>${hist||'<div class="card mut">Non hai ancora registrato pagamenti.</div>'}<p><small>Versione di prova: nessun pagamento reale e i dati restano su questo dispositivo. L’amministratore (Profilo) può confermare i pagamenti in attesa.</small></p>`;
+}
+function pay(){
+ const a=parseFloat($('#pa').value.replace(',','.'));
+ if(!(a>0))return $('#pa').focus();
+ const m=$('#pm').value;
+ S.pay.push({id:Date.now(),ref:'JC-'+String(S.pay.length+1).padStart(4,'0'),type:$('#pt').value,amt:Math.round(a*100)/100,met:m,date:day(0),st:m==='carta'?'ok':'wait'});
+ save();render();
+}
+function conf(id){const p=S.pay.find(x=>x.id===id);if(p){p.st='ok';save();render()}}
+const NAV=['home','pray','cal','ann','more'];
+const BK=`<button class="btn ghost" onclick="go('more')">‹ Altro</button>`;
+const PR=['Fajr','Zuhr','Asr','Maghrib','Isha'];
+const CITY=['Ascoli Piceno','Asti','Barberino di Mugello','Bari','Bergamo','Biella','Bologna','Brescia','Brunico','Busto Arsizio','Campo Tures','Catania','Como','Ferrara','Genova','Gradisca d’Isonzo','Messina','Milano','Modena','Mondovì','Napoli','Padova','Palermo','Parma','Pavia','Pordenone','Ravenna','Roma','Rovigo','San Pietro in Casale','Strigno','Torino','Trieste','Varese','Vercelli','Verona'];
+S.pr=S.pr||{};S.ram=S.ram||Array(30).fill(0);S.qr=S.qr||Array(30).fill(0);S.city=S.city||CITY[0];
+const CELL=s=>`border:1px solid var(--ln);border-radius:12px;padding:10px 0;font:inherit;cursor:pointer;color:${s?'#fff':'var(--tx)'};background:${s===2?'#c62828':s?'var(--g2)':'var(--bg)'}`;
+const BIG=(a,b)=>`<small>${a}</small><div style="font:700 32px Georgia,serif;color:var(--ac)">${b}</div>`;
+const ZN=[['prof','Accesso e profilo','prof'],['chanda','Chanda','chanda'],['ram','Ramadan','cal'],['qtr','Tracciamento Corano','book'],['quran','Corano Ahmadiyya','book'],['tabl','Tabligh','info'],['kids','Kids','star'],['act','Attività','act']];
+const SOON={quran:['Corano Ahmadiyya','Qui leggerai il Corano con testo e traduzione ufficiali. Servono i testi forniti dalla Jamaat e il permesso dell’editore.'],tabl:['Tabligh','Qui chi vuole conoscere la Jamaat potrà leggere chi siamo, la storia e le credenze. Il testo ufficiale deve essere fornito dalla Jamaat.'],kids:['Kids','Una zona sicura per i bambini con storie, quiz e attività. Richiede particolare attenzione alla privacy dei minori.']};
+function vMore(){return `<h2 style="margin-top:6px">${t('more')}</h2><div class="grid">${ZN.map(([k,n,i])=>`<button class="card tap q" onclick="go('${k}')">${ic(i,28)}${n}</button>`).join('')}</div>`}
+function vSoon(k){const[a,b]=SOON[k];return `${BK}<h2 style="margin-top:6px">${a}</h2><div class="card"><span class="chip g">In preparazione</span><p>${b}</p></div>`}
+function vPray(){
+ const r=S.pr[day(0)]||[0,0,0,0,0];let wk=0;
+ for(let i=0;i<7;i++)wk+=(S.pr[day(-i)]||[]).filter(Boolean).length;
+ return `<h2 style="margin-top:6px">${t('pray')}</h2><div class="card"><h3>Orari di preghiera</h3><select aria-label="Città" onchange="S.city=this.value;save();render()">${CITY.map(c=>`<option ${S.city===c?'selected':''}>${c}</option>`).join('')}</select>${['Fajr','Sunrise','Zuhr','Asr','Maghrib','Isha'].map(p=>`<div class="sw"><span>${p}</span><b>—</b></div>`).join('')}<small>Gli orari verranno caricati dai dati ufficiali di Ahmadiyya Italia, così da coincidere con il sito. Per ora non sono mostrati: <a href="https://www.alislam.it/orario-delle-preghiere/" target="_blank" rel="noopener" style="color:var(--ac)">consultali su alislam.it</a>.</small></div><div class="card"><h3>Le mie preghiere di oggi</h3>${PR.map((p,i)=>`<label class="sw"><span>${p}</span><input type="checkbox" ${r[i]?'checked':''} onchange="tp(${i},this.checked)"></label>`).join('')}<small>Ultimi 7 giorni: ${wk} preghiere su 35. I dati restano privati su questo dispositivo.</small></div>`;
+}
+function vRam(){
+ const f=S.ram.filter(x=>x===1).length,m=S.ram.filter(x=>x===2).length;
+ return `${BK}<h2 style="margin-top:6px">Ramadan</h2><div class="card feat">${BIG('Giorni di digiuno',f+' / 30')}<small>Da recuperare: ${m}</small></div><div class="card"><p class="mut">Tocca un giorno: una volta = digiunato, due = non digiunato (da recuperare), tre = azzera.</p><p><a href="https://www.alislam.it/calendari-ramadhan/" target="_blank" rel="noopener" style="color:var(--ac)">Calendari Ramadhan su alislam.it</a></p><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">${S.ram.map((s,i)=>`<button onclick="rm(${i})" aria-label="Giorno ${i+1}: ${['non segnato','digiunato','da recuperare'][s]}" style="${CELL(s)}">${i+1}</button>`).join('')}</div></div>`;
+}
+function vQtr(){
+ const n=S.qr.filter(Boolean).length;
+ return `${BK}<h2 style="margin-top:6px">Tracciamento Corano</h2><div class="card feat">${BIG('Parti completate',n+' / 30')}<div style="height:8px;border-radius:99px;background:var(--ln);margin-top:8px"><div style="height:8px;border-radius:99px;background:var(--g2);width:${n/30*100}%"></div></div></div><div class="card"><p class="mut">Segna ogni Juz che hai finito di leggere.</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${S.qr.map((s,i)=>`<button onclick="qt(${i})" aria-pressed="${!!s}" aria-label="Juz ${i+1}" style="${CELL(s)}">${i+1}</button>`).join('')}</div></div>`;
+}
+function tp(i,v){const d=day(0);S.pr[d]=S.pr[d]||[0,0,0,0,0];S.pr[d][i]=v?1:0;save();render()}
+function rm(i){S.ram[i]=(S.ram[i]+1)%3;save();render()}
+function qt(i){S.qr[i]=S.qr[i]?0:1;save();render()}
+function render(){
+ const V={home:vHome,ann:vAnn,cal:vCal,act:vAct,chanda:vChanda,prof:vProf,pray:vPray,more:vMore,ram:vRam,qtr:vQtr,quran:()=>vSoon('quran'),tabl:()=>vSoon('tabl'),kids:()=>vSoon('kids')};
+ $('#main').innerHTML='<div class="view">'+V[S.tab]()+'</div>';
+ $('#nav').innerHTML=NAV.map(k=>`<button class="${(NAV.includes(S.tab)?S.tab:'more')===k?'on':''}" onclick="go('${k}')" aria-label="${t(k)}">${ic(k)}<span>${t(k)}</span></button>`).join('');
+}
+function go(k){S.tab=k;save();closeS();render();window.scrollTo(0,0)}
+function sheet(h){$('#sh').innerHTML=h+'<button class="btn ghost" onclick="closeS()">Chiudi</button>';$('#sheet').style.display='flex'}
+function closeS(){$('#sheet').style.display='none'}
+function openA(id){const a=S.ann.find(x=>x.id===id);if(!a)return;sheet(`<span class="chip ${a.urgent?'u':''}">${a.urgent?'Urgente · ':''}${O[a.org]}</span><h2>${esc(a.t)}</h2><small>Pubblicato il ${fd(a.date)}</small><p style="margin-top:12px">${esc(a.b)}</p>${ADM?`<button class="btn del" onclick="delA(${id})">Elimina annuncio</button>`:''}`)}
+function openE(id){const e=S.ev.find(x=>x.id===id);if(!e)return;sheet(`<span class="chip g">${esc(e.type)}</span><h2>${esc(e.t)}</h2><p><b>Data:</b> ${fd(e.date)}</p><p><b>Orario:</b> ${esc(e.time)}</p><p><b>Luogo:</b> ${esc(e.place)}</p>${ADM?`<button class="btn del" onclick="delE(${id})">Elimina evento</button>`:''}`)}
+function openO(k){const l=sortA().filter(a=>a.org===k);sheet(`<h2>${O[k]}</h2><h3>Attività</h3><ul class="l">${ACT[k].map(x=>`<li>${x}</li>`).join('')}</ul><h3>Ultimi annunci</h3>${l.map(aCard).join('')||'<p class="mut">Nessun annuncio al momento.</p>'}`)}
+function login(){const n=$('#pn').value.trim();if(!n)return $('#pn').focus();S.user={name:n,email:$('#pe').value.trim()};save();render()}
+function logout(){S.user={name:'',email:''};save();render()}
+function adm(){if($('#pin').value==='1234'){ADM=true;render()}else{$('#pin').value='';$('#pin').placeholder='Codice errato, riprova'}}
+function addA(){const x=$('#at').value.trim();if(!x)return $('#at').focus();S.ann.push({id:Date.now(),t:x,b:$('#ab').value.trim()||'—',org:$('#ao').value,date:day(0),urgent:$('#au').checked?1:0});save();F='all';go('ann')}
+function addE(){const x=$('#et').value.trim();if(!x)return $('#et').focus();S.ev.push({id:Date.now(),t:x,type:$('#ey').value,date:$('#ed').value||day(7),time:$('#eh').value||'18:30',place:$('#ep').value.trim()||'Da definire'});save();go('cal')}
+function delA(id){S.ann=S.ann.filter(x=>x.id!==id);save();closeS();render()}
+function delE(id){S.ev=S.ev.filter(x=>x.id!==id);save();closeS();render()}
+function setMsg(){S.ver=$('#av').value.trim();S.had=$('#ah').value.trim();save();go('home')}
+render();
+</script>
+</body>
+</html>
