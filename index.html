@@ -124,7 +124,7 @@ function vAct(){
 }
 function vProf(){
  const u=S.user,n=S.notif,nt=[['ann','Nuovi annunci'],['ev','Eventi imminenti'],['time','Modifiche agli orari'],['imp','Comunicazioni importanti']];
- const acc=u.name?`<div class="card"><h3>Informazioni personali</h3><input id="pn" value="${esc(u.name)}" placeholder="Nome e cognome" aria-label="Nome"><input id="pe" type="email" value="${esc(u.email)}" placeholder="Email" aria-label="Email"><button class="btn" onclick="login()">Salva modifiche</button><button class="btn ghost" onclick="logout()">Esci</button></div>`
+ const acc=FBSTATE!=='off'?authCard():u.name?`<div class="card"><h3>Informazioni personali</h3><input id="pn" value="${esc(u.name)}" placeholder="Nome e cognome" aria-label="Nome"><input id="pe" type="email" value="${esc(u.email)}" placeholder="Email" aria-label="Email"><button class="btn" onclick="login()">Salva modifiche</button><button class="btn ghost" onclick="logout()">Esci</button></div>`
  :`<div class="card"><h3>Accedi</h3><p class="mut">Inserisci i tuoi dati per personalizzare l’app. In questa versione restano solo su questo dispositivo.</p><input id="pn" placeholder="Nome e cognome" aria-label="Nome"><input id="pe" type="email" placeholder="Email" aria-label="Email"><button class="btn" onclick="login()">Accedi</button></div>`;
  const adm=ADM?`<div class="card"><h3>Pubblica un annuncio</h3><input id="at" placeholder="Titolo"><textarea id="ab" rows="3" placeholder="Testo dell’annuncio"></textarea><select id="ao">${Object.entries(O).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label class="sw"><span>Segna come urgente</span><input type="checkbox" id="au"></label><button class="btn" onclick="addA()">Pubblica annuncio</button></div>
  <div class="card"><h3>Aggiungi un evento</h3><input id="et" placeholder="Titolo"><select id="ey">${ET.map(x=>`<option>${x}</option>`).join('')}</select><input id="ed" type="date" value="${day(7)}"><input id="eh" type="time" value="18:30"><input id="ep" placeholder="Luogo"><button class="btn" onclick="addE()">Aggiungi evento</button></div>
@@ -181,6 +181,42 @@ function vQtr(){
 function tp(i,v){const d=day(0);S.pr[d]=S.pr[d]||[0,0,0,0,0];S.pr[d][i]=v?1:0;save();render()}
 function rm(i){S.ram[i]=(S.ram[i]+1)%3;save();render()}
 function qt(i){S.qr[i]=S.qr[i]?0:1;save();render()}
+const CFG={apiKey:"AIzaSyBGN26LxgE_4E1O66v7tTHjNtuuZiIzL44",authDomain:"jamaat-connect-da2ca.firebaseapp.com",projectId:"jamaat-connect-da2ca",storageBucket:"jamaat-connect-da2ca.firebasestorage.app",messagingSenderId:"290403262050",appId:"1:290403262050:web:968f81d08fbe11ae067b3b"};
+let FB=null,FBSTATE='load',AMODE='in',AERR='',AEM='';
+(async()=>{try{
+ const A=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js');
+ const U=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js');
+ const auth=U.getAuth(A.initializeApp(CFG));FB={U,auth};FBSTATE='ok';
+ U.onAuthStateChanged(auth,u=>{S.user=u?{name:u.displayName||(u.email||'').split('@')[0],email:u.email||'',uid:u.uid}:{name:'',email:''};save();render()});
+}catch(e){FB=null;FBSTATE='off';render()}})();
+const AM={'auth/invalid-credential':'Email o password non corretti.','auth/email-already-in-use':'Esiste già un account con questa email.','auth/weak-password':'La password deve avere almeno 6 caratteri.','auth/invalid-email':'Indirizzo email non valido.','auth/too-many-requests':'Troppi tentativi: riprova tra qualche minuto.','auth/network-request-failed':'Connessione assente.','auth/unauthorized-domain':'Questo indirizzo non è autorizzato in Firebase.','auth/operation-not-allowed':'L’accesso con email non è attivato in Firebase.'};
+const aerr=e=>AM[e.code]||('Errore: '+(e.code||e.message));
+function authCard(){
+ const u=S.user,up=AMODE==='up';
+ if(FBSTATE==='load')return `<div class="card mut">Caricamento dell’accesso…</div>`;
+ if(u.uid)return `<div class="card"><h3>Il tuo account</h3><p><b>${esc(u.name)}</b></p><p class="mut">${esc(u.email)}</p><button class="btn ghost" onclick="logout()">Esci</button></div>`;
+ return `<div class="card"><h3>${up?'Crea il tuo account':'Accedi'}</h3>${up?'<input id="an" placeholder="Nome e cognome" autocomplete="name" aria-label="Nome">':''}<input id="ae" type="email" value="${esc(AEM)}" placeholder="Email" autocomplete="email" aria-label="Email"><input id="ap" type="password" placeholder="Password (almeno 6 caratteri)" autocomplete="${up?'new-password':'current-password'}" aria-label="Password">${AERR?`<p style="color:${/^Ti abbiamo/.test(AERR)?'var(--ac)':'#c62828'}">${esc(AERR)}</p>`:''}<button class="btn" onclick="doAuth()">${up?'Registrati':'Accedi'}</button><button class="btn ghost" onclick="AMODE='${up?'in':'up'}';AERR='';render()">${up?'Ho già un account':'Crea un account'}</button>${up?'':'<button class="btn ghost" onclick="doReset()">Password dimenticata</button>'}<small>Per ora l’accesso funziona con email e password. Il telefono arriverà più avanti.</small></div>`;
+}
+async function doAuth(){
+ const em=$('#ae').value.trim(),pw=$('#ap').value,nm=$('#an')?$('#an').value.trim():'';
+ AEM=em;
+ if(!em||!pw){AERR='Inserisci email e password.';return render()}
+ try{
+  if(AMODE==='up'){
+   if(!nm){AERR='Inserisci il tuo nome.';return render()}
+   const c=await FB.U.createUserWithEmailAndPassword(FB.auth,em,pw);
+   await FB.U.updateProfile(c.user,{displayName:nm});
+   S.user={name:nm,email:em,uid:c.user.uid};save()
+  }else await FB.U.signInWithEmailAndPassword(FB.auth,em,pw);
+  AERR='';render()
+ }catch(e){AERR=aerr(e);render()}
+}
+async function doReset(){
+ const em=$('#ae').value.trim();AEM=em;
+ if(!em){AERR='Scrivi la tua email, poi tocca “Password dimenticata”.';return render()}
+ try{await FB.U.sendPasswordResetEmail(FB.auth,em);AERR='Ti abbiamo inviato un’email per reimpostare la password.'}catch(e){AERR=aerr(e)}
+ render()
+}
 function render(){
  const V={home:vHome,ann:vAnn,cal:vCal,act:vAct,chanda:vChanda,prof:vProf,pray:vPray,more:vMore,ram:vRam,qtr:vQtr,quran:()=>vSoon('quran'),tabl:()=>vSoon('tabl'),kids:()=>vSoon('kids')};
  $('#main').innerHTML='<div class="view">'+V[S.tab]()+'</div>';
@@ -193,7 +229,7 @@ function openA(id){const a=S.ann.find(x=>x.id===id);if(!a)return;sheet(`<span cl
 function openE(id){const e=S.ev.find(x=>x.id===id);if(!e)return;sheet(`<span class="chip g">${esc(e.type)}</span><h2>${esc(e.t)}</h2><p><b>Data:</b> ${fd(e.date)}</p><p><b>Orario:</b> ${esc(e.time)}</p><p><b>Luogo:</b> ${esc(e.place)}</p>${ADM?`<button class="btn del" onclick="delE(${id})">Elimina evento</button>`:''}`)}
 function openO(k){const l=sortA().filter(a=>a.org===k);sheet(`<h2>${O[k]}</h2><h3>Attività</h3><ul class="l">${ACT[k].map(x=>`<li>${x}</li>`).join('')}</ul><h3>Ultimi annunci</h3>${l.map(aCard).join('')||'<p class="mut">Nessun annuncio al momento.</p>'}`)}
 function login(){const n=$('#pn').value.trim();if(!n)return $('#pn').focus();S.user={name:n,email:$('#pe').value.trim()};save();render()}
-function logout(){S.user={name:'',email:''};save();render()}
+async function logout(){if(FB){try{await FB.U.signOut(FB.auth)}catch(e){}}S.user={name:'',email:''};save();render()}
 function adm(){if($('#pin').value==='1234'){ADM=true;render()}else{$('#pin').value='';$('#pin').placeholder='Codice errato, riprova'}}
 function addA(){const x=$('#at').value.trim();if(!x)return $('#at').focus();S.ann.push({id:Date.now(),t:x,b:$('#ab').value.trim()||'—',org:$('#ao').value,date:day(0),urgent:$('#au').checked?1:0});save();F='all';go('ann')}
 function addE(){const x=$('#et').value.trim();if(!x)return $('#et').focus();S.ev.push({id:Date.now(),t:x,type:$('#ey').value,date:$('#ed').value||day(7),time:$('#eh').value||'18:30',place:$('#ep').value.trim()||'Da definire'});save();go('cal')}
