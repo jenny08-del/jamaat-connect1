@@ -210,7 +210,6 @@ let FB=null,FBSTATE='load',AMODE='in',AERR='',AEM='',DB=null,FS=null;
   }
   save();render()
  });
- });
 }catch(e){FB=null;FBSTATE='off';render()}})();
 async function loadRemoteContent(){
  if(!FB||!S.user.uid){DATASTATE='auth';S.ann=[];S.ev=[];return}
