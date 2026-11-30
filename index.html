@@ -129,7 +129,7 @@ function vProf(){
  const adm=ADM?`<div class="card"><h3>Pubblica un annuncio</h3><input id="at" placeholder="Titolo"><textarea id="ab" rows="3" placeholder="Testo dell’annuncio"></textarea><select id="ao">${Object.entries(O).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label class="sw"><span>Segna come urgente</span><input type="checkbox" id="au"></label><button class="btn" onclick="addA()">Pubblica annuncio</button></div>
  <div class="card"><h3>Aggiungi un evento</h3><input id="et" placeholder="Titolo"><select id="ey">${ET.map(x=>`<option>${x}</option>`).join('')}</select><input id="ed" type="date" value="${day(7)}"><input id="eh" type="time" value="18:30"><input id="ep" placeholder="Luogo"><button class="btn" onclick="addE()">Aggiungi evento</button></div>
  <div class="card"><h3>Versetto e hadith del giorno</h3><textarea id="av" rows="2" placeholder="Versetto">${esc(S.ver||'')}</textarea><textarea id="ah" rows="2" placeholder="Hadith">${esc(S.had||'')}</textarea><button class="btn" onclick="setMsg()">Aggiorna</button><button class="btn ghost" onclick="ADM=false;render()">Esci da amministratore</button></div>`
- :`<div class="card"><h3>Area amministratore</h3><p class="mut">Solo gli amministratori autorizzati pubblicano annunci e modificano gli eventi.</p><input id="pin" type="password" inputmode="numeric" placeholder="Codice amministratore" aria-label="Codice"><button class="btn" onclick="adm()">Entra</button><small>Codice di prova: 1234. Nella versione reale l’accesso sarà protetto da account e ruoli.</small></div>`;
+ :`<div class="card"><h3>Area amministratore</h3><p class="mut">${FBSTATE==='load'?'Verifica del ruolo in corso…':'Il tuo account non ha il ruolo amministratore.'}</p><small>Il ruolo viene verificato tramite il documento Firestore del tuo account.</small></div>`;
  return `${BK}<h2 style="margin-top:6px">${t('prof')}</h2>${acc}
  <div class="card"><h3>Notifiche</h3>${nt.map(([k,v])=>`<label class="sw"><span>${v}</span><input type="checkbox" ${n[k]?'checked':''} onchange="S.notif['${k}']=this.checked?1:0;save()"></label>`).join('')}<small>Le preferenze sono salvate. L’invio vero delle notifiche arriverà con Firebase.</small></div>
  <div class="card"><h3>Lingua dell’app</h3><select onchange="S.lang=this.value;save();render()" aria-label="Lingua"><option value="it" ${S.lang==='it'?'selected':''}>Italiano</option><option value="en" ${S.lang==='en'?'selected':''}>English</option></select></div>${adm}`;
@@ -153,7 +153,7 @@ function pay(){
  S.pay.push({id:Date.now(),ref:'JC-'+String(S.pay.length+1).padStart(4,'0'),type:$('#pt').value,amt:Math.round(a*100)/100,met:m,date:day(0),st:m==='carta'?'ok':'wait'});
  save();render();
 }
-function conf(id){const p=S.pay.find(x=>x.id===id);if(p){p.st='ok';save();render()}}
+function conf(id){if(!ADM)return;const p=S.pay.find(x=>x.id===id);if(p){p.st='ok';save();render()}}
 const NAV=['home','pray','cal','ann','more'];
 const BK=`<button class="btn ghost" onclick="go('more')">‹ Altro</button>`;
 const PR=['Fajr','Zuhr','Asr','Maghrib','Isha'];
@@ -182,12 +182,31 @@ function tp(i,v){const d=day(0);S.pr[d]=S.pr[d]||[0,0,0,0,0];S.pr[d][i]=v?1:0;sa
 function rm(i){S.ram[i]=(S.ram[i]+1)%3;save();render()}
 function qt(i){S.qr[i]=S.qr[i]?0:1;save();render()}
 const CFG={apiKey:"AIzaSyBGN26LxgE_4E1O66v7tTHjNtuuZiIzL44",authDomain:"jamaat-connect-da2ca.firebaseapp.com",projectId:"jamaat-connect-da2ca",storageBucket:"jamaat-connect-da2ca.firebasestorage.app",messagingSenderId:"290403262050",appId:"1:290403262050:web:968f81d08fbe11ae067b3b"};
-let FB=null,FBSTATE='load',AMODE='in',AERR='',AEM='';
+let FB=null,FBSTATE='load',AMODE='in',AERR='',AEM='',DB=null,FS=null;
 (async()=>{try{
  const A=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js');
  const U=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js');
- const auth=U.getAuth(A.initializeApp(CFG));FB={U,auth};FBSTATE='ok';
- U.onAuthStateChanged(auth,u=>{S.user=u?{name:u.displayName||(u.email||'').split('@')[0],email:u.email||'',uid:u.uid}:{name:'',email:''};save();render()});
+ const app=A.initializeApp(CFG);
+ const auth=U.getAuth(app);
+ const D=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js');
+ DB=D.getFirestore(app);FS=D;
+ FB={U,auth,db:DB,D};FBSTATE='ok';
+ U.onAuthStateChanged(auth,async u=>{
+  ADM=false;
+  S.user=u?{name:u.displayName||(u.email||'').split('@')[0],email:u.email||'',uid:u.uid}:{name:'',email:''};
+  if(u){
+   try{
+    const ref=D.doc(DB,'users',u.uid);
+    let snap=await D.getDoc(ref);
+    if(!snap.exists()){
+     await D.setDoc(ref,{email:u.email||'',role:'user',createdAt:D.serverTimestamp()});
+     snap=await D.getDoc(ref);
+    }
+    ADM=snap.exists()&&snap.data().role==='admin';
+   }catch(e){ADM=false;console.error('Verifica ruolo Firestore non riuscita',e)}
+  }
+  save();render()
+ });
 }catch(e){FB=null;FBSTATE='off';render()}})();
 const AM={'auth/invalid-credential':'Email o password non corretti.','auth/email-already-in-use':'Esiste già un account con questa email.','auth/weak-password':'La password deve avere almeno 6 caratteri.','auth/invalid-email':'Indirizzo email non valido.','auth/too-many-requests':'Troppi tentativi: riprova tra qualche minuto.','auth/network-request-failed':'Connessione assente.','auth/unauthorized-domain':'Questo indirizzo non è autorizzato in Firebase.','auth/operation-not-allowed':'L’accesso con email non è attivato in Firebase.'};
 const aerr=e=>AM[e.code]||('Errore: '+(e.code||e.message));
@@ -230,12 +249,12 @@ function openE(id){const e=S.ev.find(x=>x.id===id);if(!e)return;sheet(`<span cla
 function openO(k){const l=sortA().filter(a=>a.org===k);sheet(`<h2>${O[k]}</h2><h3>Attività</h3><ul class="l">${ACT[k].map(x=>`<li>${x}</li>`).join('')}</ul><h3>Ultimi annunci</h3>${l.map(aCard).join('')||'<p class="mut">Nessun annuncio al momento.</p>'}`)}
 function login(){const n=$('#pn').value.trim();if(!n)return $('#pn').focus();S.user={name:n,email:$('#pe').value.trim()};save();render()}
 async function logout(){if(FB){try{await FB.U.signOut(FB.auth)}catch(e){}}S.user={name:'',email:''};save();render()}
-function adm(){if($('#pin').value==='1234'){ADM=true;render()}else{$('#pin').value='';$('#pin').placeholder='Codice errato, riprova'}}
-function addA(){const x=$('#at').value.trim();if(!x)return $('#at').focus();S.ann.push({id:Date.now(),t:x,b:$('#ab').value.trim()||'—',org:$('#ao').value,date:day(0),urgent:$('#au').checked?1:0});save();F='all';go('ann')}
-function addE(){const x=$('#et').value.trim();if(!x)return $('#et').focus();S.ev.push({id:Date.now(),t:x,type:$('#ey').value,date:$('#ed').value||day(7),time:$('#eh').value||'18:30',place:$('#ep').value.trim()||'Da definire'});save();go('cal')}
-function delA(id){S.ann=S.ann.filter(x=>x.id!==id);save();closeS();render()}
-function delE(id){S.ev=S.ev.filter(x=>x.id!==id);save();closeS();render()}
-function setMsg(){S.ver=$('#av').value.trim();S.had=$('#ah').value.trim();save();go('home')}
+
+function addA(){if(!ADM)return;const x=$('#at').value.trim();if(!x)return $('#at').focus();S.ann.push({id:Date.now(),t:x,b:$('#ab').value.trim()||'—',org:$('#ao').value,date:day(0),urgent:$('#au').checked?1:0});save();F='all';go('ann')}
+function addE(){if(!ADM)return;const x=$('#et').value.trim();if(!x)return $('#et').focus();S.ev.push({id:Date.now(),t:x,type:$('#ey').value,date:$('#ed').value||day(7),time:$('#eh').value||'18:30',place:$('#ep').value.trim()||'Da definire'});save();go('cal')}
+function delA(id){if(!ADM)return;S.ann=S.ann.filter(x=>x.id!==id);save();closeS();render()}
+function delE(id){if(!ADM)return;S.ev=S.ev.filter(x=>x.id!==id);save();closeS();render()}
+function setMsg(){if(!ADM)return;S.ver=$('#av').value.trim();S.had=$('#ah').value.trim();save();go('home')}
 render();
 </script>
 </body>
