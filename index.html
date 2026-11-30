@@ -87,7 +87,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem('jc')||'null')}catch(e){S=null}
 if(!S||!S.ann)S=seed();
 S.pay=S.pay||[];
-let ADM=false,F='all';
+let ADM=false,F='all',DATASTATE='load';
 const save=()=>{try{localStorage.setItem('jc',JSON.stringify(S))}catch(e){}};
 const t=k=>L[S.lang][k];
 const loc=()=>S.lang==='en'?'en-GB':'it-IT';
@@ -204,10 +204,45 @@ let FB=null,FBSTATE='load',AMODE='in',AERR='',AEM='',DB=null,FS=null;
     }
     ADM=snap.exists()&&snap.data().role==='admin';
    }catch(e){ADM=false;console.error('Verifica ruolo Firestore non riuscita',e)}
+   await loadRemoteContent();
+  }else{
+   S.ann=[];S.ev=[];DATASTATE='auth';
   }
   save();render()
  });
+ });
 }catch(e){FB=null;FBSTATE='off';render()}})();
+async function loadRemoteContent(){
+ if(!FB||!S.user.uid){DATASTATE='auth';S.ann=[];S.ev=[];return}
+ DATASTATE='load';
+ try{
+  const D=FB.D;
+  const results=await Promise.all([
+   D.getDocs(D.collection(DB,'announcements')),
+   D.getDocs(D.collection(DB,'events'))
+  ]);
+  const as=results[0],es=results[1];
+  // Importa i dati locali di esempio una sola volta, solo se l'amministratore trova la collezione vuota.
+  if(ADM&&as.empty&&S.ann.length){
+   const batch=D.writeBatch(DB);
+   S.ann.forEach(a=>batch.set(D.doc(DB,'announcements',String(a.id)),a));
+   await batch.commit();
+  }else{
+   S.ann=as.docs.map(d=>({...d.data(),id:d.data().id??d.id}));
+  }
+  if(ADM&&es.empty&&S.ev.length){
+   const batch=D.writeBatch(DB);
+   S.ev.forEach(e=>batch.set(D.doc(DB,'events',String(e.id)),e));
+   await batch.commit();
+  }else{
+   S.ev=es.docs.map(d=>({...d.data(),id:d.data().id??d.id}));
+  }
+  DATASTATE='ok';save();
+ }catch(e){
+  DATASTATE='error';S.ann=[];S.ev=[];
+  console.error('Caricamento annunci/eventi Firestore non riuscito',e);
+ }
+}
 const AM={'auth/invalid-credential':'Email o password non corretti.','auth/email-already-in-use':'Esiste già un account con questa email.','auth/weak-password':'La password deve avere almeno 6 caratteri.','auth/invalid-email':'Indirizzo email non valido.','auth/too-many-requests':'Troppi tentativi: riprova tra qualche minuto.','auth/network-request-failed':'Connessione assente.','auth/unauthorized-domain':'Questo indirizzo non è autorizzato in Firebase.','auth/operation-not-allowed':'L’accesso con email non è attivato in Firebase.'};
 const aerr=e=>AM[e.code]||('Errore: '+(e.code||e.message));
 function authCard(){
@@ -250,10 +285,30 @@ function openO(k){const l=sortA().filter(a=>a.org===k);sheet(`<h2>${O[k]}</h2><h
 function login(){const n=$('#pn').value.trim();if(!n)return $('#pn').focus();S.user={name:n,email:$('#pe').value.trim()};save();render()}
 async function logout(){if(FB){try{await FB.U.signOut(FB.auth)}catch(e){}}S.user={name:'',email:''};save();render()}
 
-function addA(){if(!ADM)return;const x=$('#at').value.trim();if(!x)return $('#at').focus();S.ann.push({id:Date.now(),t:x,b:$('#ab').value.trim()||'—',org:$('#ao').value,date:day(0),urgent:$('#au').checked?1:0});save();F='all';go('ann')}
-function addE(){if(!ADM)return;const x=$('#et').value.trim();if(!x)return $('#et').focus();S.ev.push({id:Date.now(),t:x,type:$('#ey').value,date:$('#ed').value||day(7),time:$('#eh').value||'18:30',place:$('#ep').value.trim()||'Da definire'});save();go('cal')}
-function delA(id){if(!ADM)return;S.ann=S.ann.filter(x=>x.id!==id);save();closeS();render()}
-function delE(id){if(!ADM)return;S.ev=S.ev.filter(x=>x.id!==id);save();closeS();render()}
+async function addA(){
+ if(!ADM||!FB)return;
+ const x=$('#at').value.trim();if(!x)return $('#at').focus();
+ const a={id:Date.now(),t:x,b:$('#ab').value.trim()||'—',org:$('#ao').value,date:day(0),urgent:$('#au').checked?1:0};
+ try{await FB.D.setDoc(FB.D.doc(DB,'announcements',String(a.id)),a);S.ann.push(a);save();F='all';go('ann')}
+ catch(e){console.error(e);alert('Non è stato possibile pubblicare l’annuncio. Controlla la connessione e i permessi Firestore.')}
+}
+async function addE(){
+ if(!ADM||!FB)return;
+ const x=$('#et').value.trim();if(!x)return $('#et').focus();
+ const e={id:Date.now(),t:x,type:$('#ey').value,date:$('#ed').value||day(7),time:$('#eh').value||'18:30',place:$('#ep').value.trim()||'Da definire'};
+ try{await FB.D.setDoc(FB.D.doc(DB,'events',String(e.id)),e);S.ev.push(e);save();go('cal')}
+ catch(err){console.error(err);alert('Non è stato possibile salvare l’evento. Controlla la connessione e i permessi Firestore.')}
+}
+async function delA(id){
+ if(!ADM||!FB)return;
+ try{await FB.D.deleteDoc(FB.D.doc(DB,'announcements',String(id)));S.ann=S.ann.filter(x=>String(x.id)!==String(id));save();closeS();render()}
+ catch(e){console.error(e);alert('Non è stato possibile eliminare l’annuncio.')}
+}
+async function delE(id){
+ if(!ADM||!FB)return;
+ try{await FB.D.deleteDoc(FB.D.doc(DB,'events',String(id)));S.ev=S.ev.filter(x=>String(x.id)!==String(id));save();closeS();render()}
+ catch(e){console.error(e);alert('Non è stato possibile eliminare l’evento.')}
+}
 function setMsg(){if(!ADM)return;S.ver=$('#av').value.trim();S.had=$('#ah').value.trim();save();go('home')}
 render();
 </script>
