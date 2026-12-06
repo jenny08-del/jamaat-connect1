@@ -77,6 +77,7 @@ try{S=JSON.parse(localStorage.getItem('jc')||'null')}catch(e){S=null}
 if(!S||!Array.isArray(S.ann))S=seed();
 S.ann=(S.ann||[]).filter(a=>!String(a.b||'').includes('(Annuncio di esempio)')&&!((Number(a.id)<=5)&&SAMPLE_ANN_TITLES.includes(a.t)));
 S.ev=(S.ev||[]).filter(e=>!((Number(e.id)<=5)&&SAMPLE_EVENT_TITLES.includes(e.t)));
+delete S.pay; // rimuove i vecchi importi salvati dal precedente registratore di pagamenti.
 let ADM=false,F='all',DATASTATE='load';
 const save=()=>{try{localStorage.setItem('jc',JSON.stringify(S))}catch(e){}};
 const t=k=>L[S.lang][k];
