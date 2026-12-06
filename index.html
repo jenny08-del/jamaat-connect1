@@ -55,7 +55,7 @@ ul.l{padding-left:20px;margin:6px 0}
 </style>
 </head>
 <body>
-<div id="app"><div id="main"></div></div>
+<div id="app"><div id="main"></div><footer style="text-align:center;padding:18px 0 24px"><a href="privacy.html" style="color:var(--ac)">Informativa sulla privacy / Privacy policy</a></footer></div>
 <nav><div class="in" id="nav"></div></nav>
 <div id="sheet" onclick="if(event.target===this)closeS()"><div class="sh" id="sh"></div></div>
 <script>
@@ -69,24 +69,14 @@ const L={it:{home:'Home',ann:'Comunicazioni',cal:'Eventi',act:'Attività',prof:'
 en:{home:'Home',ann:'Communications',cal:'Events',act:'Activities',prof:'Profile',chanda:'Chanda',pray:'Prayer',more:'More',wel:'Assalamo Alaikum',sub:'Your local Jamaat',lat:'Latest announcements',nxt:'Next event',msg:'Message of the day',qk:'Quick access',all:'All',feat:'Featured'}};
 const P={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',ann:'<path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1zM19 9a4 4 0 0 1 0 6"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',act:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2.5.6 4 2.4 4 6"/>',prof:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',chanda:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>',pray:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',book:'<path d="M3 5a2 2 0 0 1 2-2h6v17H5a2 2 0 0 0-2 2zM21 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
 const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
-const seed=()=>({ann:[
-{id:1,t:'Cambio di sede per la riunione di venerdì',b:'La riunione si terrà nella sala principale invece che nella sala piccola. Vi chiediamo di arrivare con qualche minuto di anticipo. (Annuncio di esempio)',org:'G',date:day(0),urgent:1},
-{id:2,t:'Nuovo orario delle lezioni di studio',b:'Da questa settimana la lezione di studio inizia mezz’ora prima. Tutti i membri sono invitati a partecipare. (Annuncio di esempio)',org:'A',date:day(-1)},
-{id:3,t:'Iscrizioni aperte per le attività dei giovani',b:'Aperte le iscrizioni per il programma di servizio e sport. Rivolgersi al responsabile locale. (Annuncio di esempio)',org:'K',date:day(-3)},
-{id:4,t:'Incontro delle sorelle: tema del mese',b:'Il tema dell’incontro mensile sarà condiviso a breve. Portate una sorella con voi. (Annuncio di esempio)',org:'L',date:day(-4)},
-{id:5,t:'Lezioni per bambini: nuovo ciclo',b:'Inizia un nuovo ciclo di lezioni per bambini e ragazze. Le famiglie possono iscriversi dal responsabile. (Annuncio di esempio)',org:'T',date:day(-6)}],
-ev:[
-{id:1,t:'Riunione di Jamaat',type:'Riunione',date:day(3),time:'18:30',place:'Sala principale'},
-{id:2,t:'Preghiera collettiva',type:'Religioso',date:day(7),time:'13:00',place:'Sala di preghiera'},
-{id:3,t:'Giornata del volontariato',type:'Data importante',date:day(12),time:'10:00',place:'Punto di ritrovo da definire'},
-{id:4,t:'Lezione di studio',type:'Riunione',date:day(16),time:'19:00',place:'Sala principale'},
-{id:5,t:'Jalsa Salana locale',type:'Jalsa',date:day(40),time:'09:00',place:'Da definire'}],
-msg:'Inizia la giornata con gratitudine e fai del bene a chi ti sta vicino.',
-user:{name:'',email:''},notif:{ann:1,ev:1,time:1,imp:1},lang:'it',tab:'home'});
+const seed=()=>({ann:[],ev:[],msg:'',user:{name:'',email:''},notif:{ann:1,ev:1,time:1,imp:1},lang:'it',tab:'home'});
+const SAMPLE_ANN_TITLES=['Cambio di sede per la riunione di venerdì','Nuovo orario delle lezioni di studio','Iscrizioni aperte per le attività dei giovani','Incontro delle sorelle: tema del mese','Lezioni per bambini: nuovo ciclo'];
+const SAMPLE_EVENT_TITLES=['Riunione di Jamaat','Preghiera collettiva','Giornata del volontariato','Lezione di studio','Jalsa Salana locale'];
 let S;
 try{S=JSON.parse(localStorage.getItem('jc')||'null')}catch(e){S=null}
-if(!S||!S.ann)S=seed();
-S.pay=S.pay||[];
+if(!S||!Array.isArray(S.ann))S=seed();
+S.ann=(S.ann||[]).filter(a=>!String(a.b||'').includes('(Annuncio di esempio)')&&!((Number(a.id)<=5)&&SAMPLE_ANN_TITLES.includes(a.t)));
+S.ev=(S.ev||[]).filter(e=>!((Number(e.id)<=5)&&SAMPLE_EVENT_TITLES.includes(e.t)));
 let ADM=false,F='all',DATASTATE='load';
 const save=()=>{try{localStorage.setItem('jc',JSON.stringify(S))}catch(e){}};
 const t=k=>L[S.lang][k];
@@ -134,26 +124,9 @@ function vProf(){
  <div class="card"><h3>Notifiche</h3>${nt.map(([k,v])=>`<label class="sw"><span>${v}</span><input type="checkbox" ${n[k]?'checked':''} onchange="S.notif['${k}']=this.checked?1:0;save()"></label>`).join('')}<small>Le preferenze sono salvate. L’invio vero delle notifiche arriverà con Firebase.</small></div>
  <div class="card"><h3>Lingua dell’app</h3><select onchange="S.lang=this.value;save();render()" aria-label="Lingua"><option value="it" ${S.lang==='it'?'selected':''}>Italiano</option><option value="en" ${S.lang==='en'?'selected':''}>English</option></select></div>${adm}`;
 }
-const CH=['Chanda Aam','Chanda Jalsa Salana','Tehrik-e-Jadid','Waqf-e-Jadid','Fitrana','Altro'];
-const MET={bonifico:'Bonifico bancario',contanti:'Contanti al tesoriere',carta:'Carta (simulata)'};
-const HT={bonifico:'Fai il bonifico alla Jamaat: il tesoriere confermerà la ricezione e il pagamento passerà a “Confermato”.',contanti:'Consegna l’importo al tesoriere: dopo la ricezione il pagamento passerà a “Confermato”.',carta:'Simulazione: nessun addebito reale. Il pagamento con carta sarà collegato più avanti.'};
-const eur=n=>Number(n).toLocaleString(loc(),{style:'currency',currency:'EUR'});
 function vChanda(){
- const mine=[...S.pay].sort((a,b)=>b.id-a.id),yr=String(new Date().getFullYear());
- const ok=mine.filter(p=>p.st==='ok'&&p.date.startsWith(yr)),by={};ok.forEach(p=>by[p.type]=(by[p.type]||0)+p.amt);
- const tot=ok.reduce((s,p)=>s+p.amt,0);
- const form=S.user.name?`<div class="card"><h3>Nuovo pagamento</h3><select id="pt" aria-label="Tipo">${CH.map(x=>`<option>${x}</option>`).join('')}</select><input id="pa" type="number" inputmode="decimal" min="1" step="0.01" placeholder="Importo in euro" aria-label="Importo"><select id="pm" aria-label="Metodo" onchange="$('#ph').textContent=HT[this.value]">${Object.entries(MET).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><small id="ph">${HT.bonifico}</small><button class="btn" onclick="pay()">Registra pagamento</button></div>`:`<div class="card"><h3>Accedi per pagare</h3><p class="mut">Per registrare e vedere i tuoi pagamenti devi accedere dal Profilo.</p><button class="btn" onclick="go('prof')">Vai al Profilo</button></div>`;
- const hist=mine.map(p=>`<div class="card"><div class="row"><span class="chip ${p.st==='ok'?'':'g'}">${p.st==='ok'?'Confermato':'In attesa di conferma'}</span><small>${p.ref}</small></div><div class="row"><h3>${esc(p.type)}</h3><h3>${eur(p.amt)}</h3></div><small>${fd(p.date)} · ${MET[p.met]}</small>${ADM&&p.st!=='ok'?`<button class="btn" onclick="conf(${p.id})">Conferma ricezione</button>`:''}</div>`).join('');
- return `${BK}<h2 style="margin-top:6px">Chanda</h2><div class="card feat"><small>Totale confermato nel ${yr}</small><div style="font:700 32px Georgia,serif;color:var(--ac)">${eur(tot)}</div>${Object.entries(by).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${eur(v)}</b></div>`).join('')}</div>${form}<h2>I miei pagamenti</h2>${hist||'<div class="card mut">Non hai ancora registrato pagamenti.</div>'}<p><small>Versione di prova: nessun pagamento reale e i dati restano su questo dispositivo. L’amministratore (Profilo) può confermare i pagamenti in attesa.</small></p>`;
+ return `${BK}<h2 style="margin-top:6px">Chanda</h2><div class="card"><h3>Calcolatore Chanda</h3><p>Il calcolatore è in aggiornamento secondo le tariffe ufficiali della Jama'at.</p><p class="mut">Non vengono registrati pagamenti, conferme o ricevute. Nessun importo viene salvato.</p></div>`;
 }
-function pay(){
- const a=parseFloat($('#pa').value.replace(',','.'));
- if(!(a>0))return $('#pa').focus();
- const m=$('#pm').value;
- S.pay.push({id:Date.now(),ref:'JC-'+String(S.pay.length+1).padStart(4,'0'),type:$('#pt').value,amt:Math.round(a*100)/100,met:m,date:day(0),st:m==='carta'?'ok':'wait'});
- save();render();
-}
-function conf(id){if(!ADM)return;const p=S.pay.find(x=>x.id===id);if(p){p.st='ok';save();render()}}
 const NAV=['home','pray','cal','ann','more'];
 const BK=`<button class="btn ghost" onclick="go('more')">‹ Altro</button>`;
 const PR=['Fajr','Zuhr','Asr','Maghrib','Isha'];
@@ -221,21 +194,15 @@ async function loadRemoteContent(){
    D.getDocs(D.collection(DB,'events'))
   ]);
   const as=results[0],es=results[1];
-  // Importa i dati locali di esempio una sola volta, solo se l'amministratore trova la collezione vuota.
-  if(ADM&&as.empty&&S.ann.length){
-   const batch=D.writeBatch(DB);
-   S.ann.forEach(a=>batch.set(D.doc(DB,'announcements',String(a.id)),a));
-   await batch.commit();
-  }else{
-   S.ann=as.docs.map(d=>({...d.data(),id:d.data().id??d.id}));
+  // Elimina esclusivamente i documenti-seed riconoscibili, se fossero stati importati in precedenza.
+  if(ADM){
+   const removals=[];
+   as.docs.forEach(d=>{const x=d.data();if(Number(x.id??d.id)<=5&&SAMPLE_ANN_TITLES.includes(x.t)&&String(x.b||'').includes('(Annuncio di esempio)'))removals.push(D.deleteDoc(d.ref));});
+   es.docs.forEach(d=>{const x=d.data();if(Number(x.id??d.id)<=5&&SAMPLE_EVENT_TITLES.includes(x.t))removals.push(D.deleteDoc(d.ref));});
+   if(removals.length)await Promise.all(removals);
   }
-  if(ADM&&es.empty&&S.ev.length){
-   const batch=D.writeBatch(DB);
-   S.ev.forEach(e=>batch.set(D.doc(DB,'events',String(e.id)),e));
-   await batch.commit();
-  }else{
-   S.ev=es.docs.map(d=>({...d.data(),id:d.data().id??d.id}));
-  }
+  S.ann=as.docs.filter(d=>!(Number(d.data().id??d.id)<=5&&SAMPLE_ANN_TITLES.includes(d.data().t)&&String(d.data().b||'').includes('(Annuncio di esempio)'))).map(d=>({...d.data(),id:d.data().id??d.id}));
+  S.ev=es.docs.filter(d=>!(Number(d.data().id??d.id)<=5&&SAMPLE_EVENT_TITLES.includes(d.data().t))).map(d=>({...d.data(),id:d.data().id??d.id}));
   DATASTATE='ok';save();
  }catch(e){
   DATASTATE='error';S.ann=[];S.ev=[];
@@ -247,6 +214,7 @@ const aerr=e=>AM[e.code]||('Errore: '+(e.code||e.message));
 function authCard(){
  const u=S.user,up=AMODE==='up';
  if(FBSTATE==='load')return `<div class="card mut">Caricamento dell’accesso…</div>`;
+  if(FBSTATE==='off')return `<div class="card"><h3>Accesso non disponibile</h3><p class="mut">Non è possibile accedere perché il servizio di autenticazione non è raggiungibile. Riprova quando la connessione è disponibile.</p></div>`;
  if(u.uid)return `<div class="card"><h3>Il tuo account</h3><p><b>${esc(u.name)}</b></p><p class="mut">${esc(u.email)}</p><button class="btn ghost" onclick="logout()">Esci</button></div>`;
  return `<div class="card"><h3>${up?'Crea il tuo account':'Accedi'}</h3>${up?'<input id="an" placeholder="Nome e cognome" autocomplete="name" aria-label="Nome">':''}<input id="ae" type="email" value="${esc(AEM)}" placeholder="Email" autocomplete="email" aria-label="Email"><input id="ap" type="password" placeholder="Password (almeno 6 caratteri)" autocomplete="${up?'new-password':'current-password'}" aria-label="Password">${AERR?`<p style="color:${/^Ti abbiamo/.test(AERR)?'var(--ac)':'#c62828'}">${esc(AERR)}</p>`:''}<button class="btn" onclick="doAuth()">${up?'Registrati':'Accedi'}</button><button class="btn ghost" onclick="AMODE='${up?'in':'up'}';AERR='';render()">${up?'Ho già un account':'Crea un account'}</button>${up?'':'<button class="btn ghost" onclick="doReset()">Password dimenticata</button>'}<small>Per ora l’accesso funziona con email e password. Il telefono arriverà più avanti.</small></div>`;
 }
@@ -281,7 +249,6 @@ function closeS(){$('#sheet').style.display='none'}
 function openA(id){const a=S.ann.find(x=>x.id===id);if(!a)return;sheet(`<span class="chip ${a.urgent?'u':''}">${a.urgent?'Urgente · ':''}${O[a.org]}</span><h2>${esc(a.t)}</h2><small>Pubblicato il ${fd(a.date)}</small><p style="margin-top:12px">${esc(a.b)}</p>${ADM?`<button class="btn del" onclick="delA(${id})">Elimina annuncio</button>`:''}`)}
 function openE(id){const e=S.ev.find(x=>x.id===id);if(!e)return;sheet(`<span class="chip g">${esc(e.type)}</span><h2>${esc(e.t)}</h2><p><b>Data:</b> ${fd(e.date)}</p><p><b>Orario:</b> ${esc(e.time)}</p><p><b>Luogo:</b> ${esc(e.place)}</p>${ADM?`<button class="btn del" onclick="delE(${id})">Elimina evento</button>`:''}`)}
 function openO(k){const l=sortA().filter(a=>a.org===k);sheet(`<h2>${O[k]}</h2><h3>Attività</h3><ul class="l">${ACT[k].map(x=>`<li>${x}</li>`).join('')}</ul><h3>Ultimi annunci</h3>${l.map(aCard).join('')||'<p class="mut">Nessun annuncio al momento.</p>'}`)}
-function login(){const n=$('#pn').value.trim();if(!n)return $('#pn').focus();S.user={name:n,email:$('#pe').value.trim()};save();render()}
 async function logout(){if(FB){try{await FB.U.signOut(FB.auth)}catch(e){}}S.user={name:'',email:''};save();render()}
 
 async function addA(){
