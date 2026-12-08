@@ -99,7 +99,7 @@ function vHome(){
  <h2>Versetto del giorno</h2><div class="card msg">${S.ver?esc(S.ver):'<span class="mut" style="font:15px system-ui">Lo inserisce l’amministratore (Profilo).</span>'}</div><h2>Hadith del giorno</h2><div class="card msg">${S.had?esc(S.had):'<span class="mut" style="font:15px system-ui">Lo inserisce l’amministratore (Profilo).</span>'}</div>
  <h2>${t('lat')}</h2>${a.slice(0,3).map(aCard).join('')}
  <h2>${t('qk')}</h2><div class="grid">${['pray','ann','cal','chanda'].map(k=>`<button class="card tap q" onclick="go('${k}')">${ic(k,28)}${t(k)}</button>`).join('')}</div>
- <p><small>Dati di esempio: li puoi modificare da Profilo › Amministratore.</small></p>`;
+ `;
 }
 function vAnn(){
  const l=sortA().filter(a=>F==='all'||a.org===F||(F==='U'&&a.urgent));
@@ -115,8 +115,7 @@ function vAct(){
 }
 function vProf(){
  const u=S.user,n=S.notif,nt=[['ann','Nuovi annunci'],['ev','Eventi imminenti'],['time','Modifiche agli orari'],['imp','Comunicazioni importanti']];
- const acc=FBSTATE!=='off'?authCard():u.name?`<div class="card"><h3>Informazioni personali</h3><input id="pn" value="${esc(u.name)}" placeholder="Nome e cognome" aria-label="Nome"><input id="pe" type="email" value="${esc(u.email)}" placeholder="Email" aria-label="Email"><button class="btn" onclick="login()">Salva modifiche</button><button class="btn ghost" onclick="logout()">Esci</button></div>`
- :`<div class="card"><h3>Accedi</h3><p class="mut">Inserisci i tuoi dati per personalizzare l’app. In questa versione restano solo su questo dispositivo.</p><input id="pn" placeholder="Nome e cognome" aria-label="Nome"><input id="pe" type="email" placeholder="Email" aria-label="Email"><button class="btn" onclick="login()">Accedi</button></div>`;
+ const acc=authCard();
  const adm=ADM?`<div class="card"><h3>Pubblica un annuncio</h3><input id="at" placeholder="Titolo"><textarea id="ab" rows="3" placeholder="Testo dell’annuncio"></textarea><select id="ao">${Object.entries(O).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label class="sw"><span>Segna come urgente</span><input type="checkbox" id="au"></label><button class="btn" onclick="addA()">Pubblica annuncio</button></div>
  <div class="card"><h3>Aggiungi un evento</h3><input id="et" placeholder="Titolo"><select id="ey">${ET.map(x=>`<option>${x}</option>`).join('')}</select><input id="ed" type="date" value="${day(7)}"><input id="eh" type="time" value="18:30"><input id="ep" placeholder="Luogo"><button class="btn" onclick="addE()">Aggiungi evento</button></div>
  <div class="card"><h3>Versetto e hadith del giorno</h3><textarea id="av" rows="2" placeholder="Versetto">${esc(S.ver||'')}</textarea><textarea id="ah" rows="2" placeholder="Hadith">${esc(S.had||'')}</textarea><button class="btn" onclick="setMsg()">Aggiorna</button><button class="btn ghost" onclick="ADM=false;render()">Esci da amministratore</button></div>`
@@ -250,7 +249,7 @@ function closeS(){$('#sheet').style.display='none'}
 function openA(id){const a=S.ann.find(x=>x.id===id);if(!a)return;sheet(`<span class="chip ${a.urgent?'u':''}">${a.urgent?'Urgente · ':''}${O[a.org]}</span><h2>${esc(a.t)}</h2><small>Pubblicato il ${fd(a.date)}</small><p style="margin-top:12px">${esc(a.b)}</p>${ADM?`<button class="btn del" onclick="delA(${id})">Elimina annuncio</button>`:''}`)}
 function openE(id){const e=S.ev.find(x=>x.id===id);if(!e)return;sheet(`<span class="chip g">${esc(e.type)}</span><h2>${esc(e.t)}</h2><p><b>Data:</b> ${fd(e.date)}</p><p><b>Orario:</b> ${esc(e.time)}</p><p><b>Luogo:</b> ${esc(e.place)}</p>${ADM?`<button class="btn del" onclick="delE(${id})">Elimina evento</button>`:''}`)}
 function openO(k){const l=sortA().filter(a=>a.org===k);sheet(`<h2>${O[k]}</h2><h3>Attività</h3><ul class="l">${ACT[k].map(x=>`<li>${x}</li>`).join('')}</ul><h3>Ultimi annunci</h3>${l.map(aCard).join('')||'<p class="mut">Nessun annuncio al momento.</p>'}`)}
-async function logout(){if(FB){try{await FB.U.signOut(FB.auth)}catch(e){}}S.user={name:'',email:''};save();render()}
+async function logout(){if(FB){try{await FB.U.signOut(FB.auth)}catch(e){console.error('Logout Firebase non riuscito',e);alert('Non è stato possibile completare la disconnessione. Riprova.');return}}try{localStorage.removeItem('jc')}catch(e){}S=seed();S.pr={};S.ram=Array(30).fill(0);S.qr=Array(30).fill(0);S.city=CITY[0];ADM=false;render();}
 
 async function addA(){
  if(!ADM||!FB)return;
