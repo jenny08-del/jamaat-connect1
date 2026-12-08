@@ -61,7 +61,7 @@ ul.l{padding-left:20px;margin:6px 0}
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const day=n=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const d=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+n));return d.toISOString().slice(0,10)};
 const O={G:'Jamaat',K:'Khuddam-ul-Ahmadiyya',L:'Lajna Imaillah',A:'Ansarullah',T:'Atfal-ul-Ahmadiyya',N:'Nasirat-ul-Ahmadiyya'};
 const ACT={G:['Preghiere collettive','Servizio alla comunità','Incontri con il territorio'],K:['Riunione mensile','Servizio volontario','Sport e attività all’aperto'],L:['Incontro delle sorelle','Studio e discussione','Progetti di servizio'],A:['Lezione di studio','Riunione mensile','Visite alle famiglie'],T:['Lezioni per bambini','Giochi e attività','Gara di recitazione'],N:['Lezioni per ragazze','Laboratori creativi','Gara di recitazione']};
 const ET=['Riunione','Jalsa','Religioso','Data importante','Generale'];
@@ -82,8 +82,8 @@ let ADM=false,F='all',DATASTATE='load';
 const save=()=>{try{localStorage.setItem('jc',JSON.stringify(S))}catch(e){}};
 const t=k=>L[S.lang][k];
 const loc=()=>S.lang==='en'?'en-GB':'it-IT';
-const fd=s=>new Date(s+'T12:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
-const badge=s=>{const d=new Date(s+'T12:00');return `<div class="date"><b>${d.getDate()}</b><span>${d.toLocaleDateString(loc(),{month:'short'})}</span></div>`};
+const fd=s=>new Date(s+'T12:00:00Z').toLocaleDateString(loc(),{timeZone:'Europe/Rome',day:'numeric',month:'long',year:'numeric'});
+const badge=s=>{const d=new Date(s+'T12:00:00Z');return `<div class="date"><b>${new Intl.DateTimeFormat(loc(),{timeZone:'Europe/Rome',day:'numeric'}).format(d)}</b><span>${d.toLocaleDateString(loc(),{timeZone:'Europe/Rome',month:'short'})}</span></div>`};
 const sortA=()=>[...S.ann].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
 const sortE=()=>[...S.ev].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
 const nextEv=()=>sortE().find(e=>e.date>=day(0));
@@ -179,21 +179,24 @@ let FB=null,FBSTATE='load',AMODE='in',AERR='',AEM='',DB=null,FS=null;
    }catch(e){ADM=false;console.error('Verifica ruolo Firestore non riuscita',e)}
    await loadRemoteContent();
   }else{
-   S.ann=[];S.ev=[];DATASTATE='auth';
+   S.ann=[];S.ev=[];S.ver='';S.had='';DATASTATE='auth';
   }
   save();render()
  });
 }catch(e){FB=null;FBSTATE='off';render()}})();
 async function loadRemoteContent(){
- if(!FB||!S.user.uid){DATASTATE='auth';S.ann=[];S.ev=[];return}
+ if(!FB||!S.user.uid){DATASTATE='auth';S.ann=[];S.ev=[];S.ver='';S.had='';return}
  DATASTATE='load';
  try{
   const D=FB.D;
   const results=await Promise.all([
    D.getDocs(D.collection(DB,'announcements')),
-   D.getDocs(D.collection(DB,'events'))
+   D.getDocs(D.collection(DB,'events')),
+   D.getDoc(D.doc(DB,'dailyContent','current'))
   ]);
-  const as=results[0],es=results[1];
+  const as=results[0],es=results[1],daily=results[2];
+  S.ver=daily.exists()?String(daily.data().verse||''):'';
+  S.had=daily.exists()?String(daily.data().hadith||''):'';
   // Elimina esclusivamente i documenti-seed riconoscibili, se fossero stati importati in precedenza.
   if(ADM){
    const removals=[];
@@ -275,7 +278,7 @@ async function delE(id){
  try{await FB.D.deleteDoc(FB.D.doc(DB,'events',String(id)));S.ev=S.ev.filter(x=>String(x.id)!==String(id));save();closeS();render()}
  catch(e){console.error(e);alert('Non è stato possibile eliminare l’evento.')}
 }
-function setMsg(){if(!ADM)return;S.ver=$('#av').value.trim();S.had=$('#ah').value.trim();save();go('home')}
+async function setMsg(){if(!ADM||!FB||!S.user.uid)return;const verse=$('#av').value.trim(),hadith=$('#ah').value.trim();try{await FB.D.setDoc(FB.D.doc(DB,'dailyContent','current'),{verse,hadith,updatedAt:FB.D.serverTimestamp(),updatedBy:S.user.uid});S.ver=verse;S.had=hadith;save();go('home')}catch(e){console.error('Aggiornamento contenuti giornalieri non riuscito',e);alert('Non è stato possibile aggiornare versetto e hadith. Controlla i permessi Firestore.')}}
 render();
 </script>
 </body>
