@@ -74,7 +74,7 @@ function prayerTimes(y, m, d) {
     date: key,
     fajr: fajrJamaat(y, m, d),
     zuhr: isFriday ? JUMUAH : fixed.zuhrAsr,
-    asr: isFriday ? 'after Jumu\\'ah' : fixed.zuhrAsr,
+    asr: isFriday ? 'after Jumu\'ah' : fixed.zuhrAsr,
     maghribIsha: fixed.maghribIsha,
     isJumuah: isFriday,
   };
