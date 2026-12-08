@@ -58,6 +58,7 @@ ul.l{padding-left:20px;margin:6px 0}
 <div id="app"><div id="main"></div><footer style="text-align:center;padding:18px 0 24px"><a href="privacy.html" style="color:var(--ac)">Informativa sulla privacy / Privacy policy</a></footer></div>
 <nav><div class="in" id="nav"></div></nav>
 <div id="sheet" onclick="if(event.target===this)closeS()"><div class="sh" id="sh"></div></div>
+<script src="./prayer-times.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -146,7 +147,16 @@ function vSoon(k){const[a,b]=SOON[k];return `${BK}<h2 style="margin-top:6px">${a
 function vPray(){
  const r=S.pr[day(0)]||[0,0,0,0,0];let wk=0;
  for(let i=0;i<7;i++)wk+=(S.pr[day(-i)]||[]).filter(Boolean).length;
- return `<h2 style="margin-top:6px">${t('pray')}</h2><div class="card"><h3>${x('prayerTimes')}</h3><select aria-label="${x('city')}" onchange="S.city=this.value;save();render()">${CITY.map(c=>`<option ${S.city===c?'selected':''}>${c}</option>`).join('')}</select>${['Fajr','Sunrise','Zuhr','Asr','Maghrib','Isha'].map(p=>`<div class="sw"><span>${p}</span><b>—</b></div>`).join('')}<small>Gli orari verranno caricati dai dati ufficiali di Ahmadiyya Italia, così da coincidere con il sito. Per ora non sono mostrati: <a href="https://www.alislam.it/orario-delle-preghiere/" target="_blank" rel="noopener" style="color:var(--ac)">consultali su alislam.it</a>.</small></div><div class="card"><h3>${x('myPrayers')}</h3>${PR.map((p,i)=>`<label class="sw"><span>${p}</span><input type="checkbox" ${r[i]?'checked':''} onchange="tp(${i},this.checked)"></label>`).join('')}<small>Ultimi 7 giorni: ${wk} preghiere su 35. I dati restano privati su questo dispositivo.</small></div>`;
+ const today=day(0).split('-').map(Number);
+ const pt=prayerTimes(today[0],today[1],today[2]);
+ const dateLabel=fd(pt.date);
+ const rows=[
+  ['Fajr',pt.fajr],
+  [pt.isJumuah?'Jumu’ah':'Zuhr',pt.zuhr],
+  ['Asr',pt.asr],
+  ['Maghrib / Isha',pt.maghribIsha]
+ ];
+ return `<h2 style="margin-top:6px">${t('pray')}</h2><div class="card"><h3>${x('prayerTimes')}</h3><p class="mut">Baitut Tauhid · San Pietro in Casale</p><p class="mut">${dateLabel}</p>${rows.map(([p,v])=>`<div class="sw"><span>${p}</span><b>${v}</b></div>`).join('')}<small>Orari della Jama’at secondo le indicazioni dell’Imam. Maghrib e Isha sono mostrati insieme perché condividono l’orario indicato.</small></div><div class="card"><h3>${x('myPrayers')}</h3>${PR.map((p,i)=>`<label class="sw"><span>${p}</span><input type="checkbox" ${r[i]?'checked':''} onchange="tp(${i},this.checked)"></label>`).join('')}<small>Ultimi 7 giorni: ${wk} preghiere su 35. I dati restano privati su questo dispositivo.</small></div>`;
 }
 function vRam(){
  const f=S.ram.filter(x=>x===1).length,m=S.ram.filter(x=>x===2).length;
